@@ -238,6 +238,12 @@ const presets: Record<string, PipelineConfig> = {
   }
 };
 
+const defaultMetadataByLevel: Record<'document' | 'chapter' | 'section', string[]> = {
+  document: ['doc_id', 'doc_type', 'source', 'created_at', 'author', 'confidentiality'],
+  chapter: ['doc_id', 'doc_type', 'section_path', 'char_start', 'char_end', 'chunk_id'],
+  section: ['doc_id', 'doc_type', 'section_path', 'chunk_id', 'char_start', 'char_end', 'source']
+};
+
 const App = () => {
   const [text, setText] = useState(defaultTextSample);
   const [docType, setDocType] = useState('offer');
@@ -518,6 +524,61 @@ const App = () => {
           title="5. Pipeline-Strategie konfigurieren"
           subtitle="Passe Chunking, Metadaten und Embedding-Provider an."
         >
+          <div className="explanation-grid">
+            <div className="explanation-card">
+              <h4>Was bedeutet Chunking?</h4>
+              <p className="muted">
+                Chunking teilt ein Dokument in kleinere, semantisch sinnvolle Abschnitte. So können Suchfragen
+                präziser beantwortet und relevante Passagen schneller gefunden werden.
+              </p>
+              <ul>
+                <li><strong>Dokument-Ebene:</strong> Gesamt-Metadaten, z. B. Quelle, Dokumenttyp, Datum.</li>
+                <li><strong>Kapitel-Ebene:</strong> Gröbere Struktur, z. B. „Einleitung“, „Risiken“.</li>
+                <li><strong>Section-Ebene:</strong> Feinere Abschnitte für die Vektordatenbank.</li>
+              </ul>
+            </div>
+            <div className="explanation-card">
+              <h4>Was landet in der Wissens-DB?</h4>
+              <p className="muted">
+                Jede Section wird als einzelner Datensatz gespeichert. Zusätzlich werden Strukturinformationen
+                wie Kapitelpfad oder Abschnittstitel als Metadata mitgegeben.
+              </p>
+              <ul>
+                <li><strong>Text:</strong> Abschnittsinhalte für die Suche.</li>
+                <li><strong>Metadata:</strong> Kontext für Filter, Reranking und Audits.</li>
+                <li><strong>Embedding:</strong> Vektorrepräsentation (hier stubbed).</li>
+              </ul>
+            </div>
+          </div>
+          <div className="suggestions">
+            <h4>Empfohlene Defaults pro Ebene</h4>
+            <div className="grid-three">
+              <div className="suggestion-card">
+                <strong>Dokument</strong>
+                <ul>
+                  {defaultMetadataByLevel.document.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="suggestion-card">
+                <strong>Kapitel</strong>
+                <ul>
+                  {defaultMetadataByLevel.chapter.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="suggestion-card">
+                <strong>Section</strong>
+                <ul>
+                  {defaultMetadataByLevel.section.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
           <div className="grid-two">
             <div className="form-grid">
               <label className="label">
